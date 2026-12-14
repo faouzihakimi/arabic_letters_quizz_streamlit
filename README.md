@@ -23,9 +23,9 @@ This repository contains a Streamlit app designed to help users learn and practi
 
 ## Demo
 
-<video controls width="480" src="assets/app_demo.mp4"></video>
+![App demo](assets/app_demo.gif)
 
-[Download the demo video](assets/app_demo.mp4)
+[Full demo video (MP4)](assets/app_demo.mp4)
 
 ## Try the App Online
 
