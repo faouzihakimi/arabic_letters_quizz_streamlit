@@ -1,0 +1,27 @@
+[project]
+name = "arabic-letters-quizz-streamlit"
+version = "0.1.0"
+description = "Streamlit app to learn Arabic letters by drawing them"
+requires-python = ">=3.11"
+dependencies = [
+    "ai-edge-litert",
+    "numpy==2.0.0",
+    "pandas==2.2.2",
+    "streamlit==1.36.0",
+    "streamlit-drawable-canvas==0.9.3",
+]
+
+[dependency-groups]
+# Heavy deps used only by model_training.ipynb — install with `uv sync --group train`
+train = [
+    "tensorflow==2.18.0",
+    "scikit-learn==1.5.0",
+    "opencv-python==4.10.0.84",
+    "joblib==1.4.2",
+    "matplotlib",
+    "notebook",
+    "ipykernel",
+]
+
+[tool.uv]
+package = false

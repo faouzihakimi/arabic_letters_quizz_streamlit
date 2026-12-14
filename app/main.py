@@ -1,9 +1,7 @@
 # import necessary libraries
 import pandas as pd
-import cv2
 import streamlit as st
 from streamlit_drawable_canvas import st_canvas
-import tensorflow as tf
 import numpy as np
 import random
 import sys
@@ -86,6 +84,25 @@ class ArabicLetterQuiz:
     # ------------------------------------------------------------- utilities
 
     @staticmethod
+    @st.cache_resource
+    def _load_model():
+        try:
+            from ai_edge_litert.interpreter import Interpreter
+        except ImportError:
+            from tflite_runtime.interpreter import Interpreter
+        interpreter = Interpreter(model_path='app/cnn_model.tflite')
+        interpreter.allocate_tensors()
+        return interpreter
+
+    @staticmethod
+    def _predict(interpreter, image):
+        input_details = interpreter.get_input_details()[0]
+        output_details = interpreter.get_output_details()[0]
+        interpreter.set_tensor(input_details['index'], image)
+        interpreter.invoke()
+        return interpreter.get_tensor(output_details['index'])
+
+    @staticmethod
     def _rgb2gray(rgb):
         return np.dot(rgb[..., :3], [0.2989, 0.5870, 0.1140])
 
@@ -101,14 +118,20 @@ class ArabicLetterQuiz:
     def _preprocess_image(self, image_data):
         try:
             gray = self._rgb2gray(image_data)
-            resized = cv2.resize(
-                gray, (self.IMG_WIDTH, self.IMG_WIDTH),
-                interpolation=cv2.INTER_AREA
-            )
+            h, w = gray.shape
+            n = self.IMG_WIDTH
+            if h % n == 0 and w % n == 0:
+                # block mean == cv2.INTER_AREA for integer downscale factors
+                resized = gray.reshape(n, h // n, n, w // n).mean(axis=(1, 3))
+            else:
+                from PIL import Image
+                resized = np.asarray(
+                    Image.fromarray(gray.astype(np.uint8)).resize((n, n), Image.BOX)
+                )
             resized = 1 - resized.astype('float32') / 255
             return resized.T  # train images are transposed
         except Exception:
-            return np.zeros((self.IMG_WIDTH, self.IMG_WIDTH), dtype=np.uint8)
+            return np.zeros((self.IMG_WIDTH, self.IMG_WIDTH), dtype=np.float32)
 
     # ----------------------------------------------------------------- pages
 
@@ -156,9 +179,9 @@ class ArabicLetterQuiz:
         with col2:
             if st.button("Check :white_check_mark:"):
                 if sum(sum(image_resized)) > self.IMG_WIDTH * 0.1:
-                    model = tf.keras.models.load_model('app/cnn_model.keras')
-                    image_processed = image_resized.reshape(1, self.IMG_WIDTH, self.IMG_WIDTH, 1)
-                    probas = model.predict(image_processed)
+                    interpreter = self._load_model()
+                    image_processed = image_resized.reshape(1, self.IMG_WIDTH, self.IMG_WIDTH, 1).astype('float32')
+                    probas = self._predict(interpreter, image_processed)
                     max_proba = np.max(probas)
                     answer = np.argmax(probas, axis=1)[0]
 

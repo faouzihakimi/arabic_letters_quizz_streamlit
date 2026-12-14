@@ -10,7 +10,7 @@ This repository contains a Streamlit app designed to help users learn and practi
 - `model_training.ipynb`: Jupyter notebook containing the model training process for Arabic character recognition. The obtained model is saved in the app/ folder.
 - `app/`: Folder containing the Streamlit application files.
 - `Dockerfile`: Instructions for building a Docker container for the app.
-- `requirements.txt`: Python dependencies required for the project.
+- `pyproject.toml` / `uv.lock`: Python dependencies managed with [uv](https://docs.astral.sh/uv/).
 - `packages.txt`: System-level packages required for the project.
 - `LICENCE.md`: File containing the app Licence.
 - `.gitignore`: To prevent uploading the python env and data.
@@ -35,15 +35,14 @@ You can try the app directly by visiting our published Streamlit app at [Arabic 
    cd Arabic_letters_quizz_streamlit
    ```
 
-2. Create a virtual environment and activate it:
+2. Install [uv](https://docs.astral.sh/uv/) if you don't have it yet:
    ```
-   python -m venv venv
-   source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
+   curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-3. Install the required packages:
+3. Create the virtual environment and install the locked dependencies:
    ```
-   pip install -r requirements.txt
+   uv sync
    ```
 
 ### Docker Setup
@@ -62,7 +61,7 @@ You can try the app directly by visiting our published Streamlit app at [Arabic 
 
 1. Start the Streamlit app:
    ```
-   streamlit run streamlit_app/main.py
+   uv run streamlit run app/main.py
    ```
 
 2. Open your web browser and navigate to `http://localhost:8501`.
@@ -71,9 +70,19 @@ You can try the app directly by visiting our published Streamlit app at [Arabic 
 
 ## Model Training
 
-The `model_training.ipynb` notebook contains the process for training the character recognition model. To retrain or modify the model:
+The `model_training.ipynb` notebook contains the process for training the character recognition model. The training dependencies (TensorFlow, scikit-learn, OpenCV, ...) live in a separate uv dependency group so the app environment stays lean. To retrain or modify the model:
 
-1. Open the notebook in Jupyter or JupyterLab.
+1. Install the training group (app deps are already included):
+   ```
+   uv sync --group train
+   ```
+
+2. Open the notebook:
+   ```
+   uv run --group train jupyter notebook model_training.ipynb
+   ```
+
+   or, after converting the retrained model to TFLite, keep only the app deps with a plain `uv sync`.
 2. Follow the instructions within the notebook to prepare your dataset and train the model.
 3. Export the trained model and update the relevant files in the `streamlit_app/` directory.
 

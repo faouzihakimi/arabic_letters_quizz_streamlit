@@ -1,0 +1,6 @@
+.git
+.venv
+__pycache__
+*.pyc
+model_training.ipynb
+data/
