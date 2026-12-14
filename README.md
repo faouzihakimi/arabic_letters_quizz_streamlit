@@ -21,6 +21,12 @@ This repository contains a Streamlit app designed to help users learn and practi
 - Real-time character recognition
 - Score tracking
 
+## Demo
+
+<video controls width="480" src="assets/app_demo.mp4"></video>
+
+[Download the demo video](assets/app_demo.mp4) (source: [app_demo.mkv](assets/app_demo.mkv))
+
 ## Try the App Online
 
 You can try the app directly by visiting our published Streamlit app at [Arabic letter quizz](https://arabiclettersquizzapp-lga9vypkfhbvyagvngbh69.streamlit.app/). No installation is required!
