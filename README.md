@@ -11,7 +11,7 @@ This repository contains a Streamlit app designed to help users learn and practi
 - `app/`: Folder containing the Streamlit application files.
 - `Dockerfile`: Instructions for building a Docker container for the app.
 - `pyproject.toml` / `uv.lock`: Python dependencies managed with [uv](https://docs.astral.sh/uv/).
-- `packages.txt`: System-level packages required for the project.
+- `packages.txt`: System-level apt packages, installed only by the devcontainer (`libgl1`, needed by OpenCV when using the `train` dependency group). Not used by the app or the Docker image.
 - `LICENCE.md`: File containing the app Licence.
 - `.gitignore`: To prevent uploading the python env and data.
 
